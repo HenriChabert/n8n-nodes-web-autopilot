@@ -6,16 +6,20 @@ import type {
 	IHttpRequestMethods,
 	IDataObject,
 	IHttpRequestOptions,
-} from 'n8n-workflow';
+} from "n8n-workflow";
 
 export async function githubApiRequest(
-	this: IHookFunctions | IExecuteFunctions | IExecuteSingleFunctions | ILoadOptionsFunctions,
+	this:
+		| IHookFunctions
+		| IExecuteFunctions
+		| IExecuteSingleFunctions
+		| ILoadOptionsFunctions,
 	method: IHttpRequestMethods,
 	resource: string,
 	qs: IDataObject = {},
 	body: IDataObject | undefined = undefined,
 ) {
-	const authenticationMethod = this.getNodeParameter('authentication', 0);
+	const authenticationMethod = this.getNodeParameter("authentication", 0);
 
 	const options: IHttpRequestOptions = {
 		method: method,
@@ -26,7 +30,13 @@ export async function githubApiRequest(
 	};
 
 	const credentialType =
-		authenticationMethod === 'accessToken' ? 'githubIssuesApi' : 'githubIssuesOAuth2Api';
+		authenticationMethod === "accessToken"
+			? "githubIssuesApi"
+			: "githubIssuesOAuth2Api";
 
-	return this.helpers.httpRequestWithAuthentication.call(this, credentialType, options);
+	return this.helpers.httpRequestWithAuthentication.call(
+		this,
+		credentialType,
+		options,
+	);
 }

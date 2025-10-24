@@ -2,8 +2,8 @@ import type {
 	ILoadOptionsFunctions,
 	INodeListSearchResult,
 	INodeListSearchItems,
-} from 'n8n-workflow';
-import { githubApiRequest } from '../shared/transport';
+} from "n8n-workflow";
+import { githubApiRequest } from "../shared/transport";
 
 type UserSearchItem = {
 	login: string;
@@ -29,7 +29,7 @@ export async function getUsers(
 	};
 
 	try {
-		responseData = await githubApiRequest.call(this, 'GET', '/search/users', {
+		responseData = await githubApiRequest.call(this, "GET", "/search/users", {
 			q: filter,
 			page,
 			per_page,
@@ -38,12 +38,15 @@ export async function getUsers(
 		// will fail if the owner does not have any users
 	}
 
-	const results: INodeListSearchItems[] = responseData.items.map((item: UserSearchItem) => ({
-		name: item.login,
-		value: item.login,
-		url: item.html_url,
-	}));
+	const results: INodeListSearchItems[] = responseData.items.map(
+		(item: UserSearchItem) => ({
+			name: item.login,
+			value: item.login,
+			url: item.html_url,
+		}),
+	);
 
-	const nextPaginationToken = page * per_page < responseData.total_count ? page + 1 : undefined;
+	const nextPaginationToken =
+		page * per_page < responseData.total_count ? page + 1 : undefined;
 	return { results, paginationToken: nextPaginationToken };
 }

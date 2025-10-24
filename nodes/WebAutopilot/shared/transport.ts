@@ -6,27 +6,44 @@ import type {
 	IHttpRequestMethods,
 	IDataObject,
 	IHttpRequestOptions,
-} from 'n8n-workflow';
+	JsonObject,
+} from "n8n-workflow";
+import { NodeApiError } from "n8n-workflow";
 
-export async function githubApiRequest(
-	this: IHookFunctions | IExecuteFunctions | IExecuteSingleFunctions | ILoadOptionsFunctions,
+export async function webAutopilotApiRequest(
+	this:
+		| IHookFunctions
+		| IExecuteFunctions
+		| IExecuteSingleFunctions
+		| ILoadOptionsFunctions,
 	method: IHttpRequestMethods,
 	resource: string,
 	qs: IDataObject = {},
 	body: IDataObject | undefined = undefined,
 ) {
-	const authenticationMethod = this.getNodeParameter('authentication', 0);
+	const credentials = await this.getCredentials("webAutopilotApi");
+
+	if (!credentials) {
+		throw new Error("No Web Autopilot credentials found");
+	}
 
 	const options: IHttpRequestOptions = {
 		method: method,
 		qs,
 		body,
-		url: `https://api.github.com${resource}`,
+		url: `${credentials.serverUrl}/api/v1${resource}`,
 		json: true,
 	};
 
-	const credentialType =
-		authenticationMethod === 'accessToken' ? 'githubIssuesApi' : 'githubIssuesOAuth2Api';
+	try {
+		const response = await this.helpers.httpRequestWithAuthentication.call(
+			this,
+			"webAutopilotApi",
+			options,
+		);
 
-	return this.helpers.httpRequestWithAuthentication.call(this, credentialType, options);
+		return response;
+	} catch (error) {
+		throw new NodeApiError(this.getNode(), error as JsonObject);
+	}
 }

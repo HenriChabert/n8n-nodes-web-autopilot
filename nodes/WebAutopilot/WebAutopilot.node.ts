@@ -18,7 +18,7 @@ export class WebAutopilot implements INodeType {
 		credentials: [
 			{
 				name: 'webAutopilotApi',
-			required: true,
+				required: true,
 				displayOptions: {
 					show: {
 						authentication: ['apiKey'],

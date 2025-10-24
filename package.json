@@ -20,7 +20,8 @@
 	"scripts": {
 		"build": "n8n-node build",
 		"build:watch": "tsc --watch",
-		"dev": "n8n-node dev",
+		"start": "N8N_DEV_RELOAD=true N8N_RUNNERS_ENABLED=true DB_SQLITE_POOL_SIZE=10 N8N_USER_FOLDER=~/.n8n-node-cli N8N_LOG_LEVEL=debug npx -y --prefer-online n8n@latest",
+		"dev": "n8n-node dev --external-n8n",
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
 		"release": "n8n-node release",
@@ -40,7 +41,8 @@
 		"nodes": [
 			"dist/nodes/GithubIssues/GithubIssues.node.js",
 			"dist/nodes/Example/Example.node.js",
-			"dist/nodes/WebAutopilot/WebAutopilot.node.js"
+			"dist/nodes/WebAutopilot/WebAutopilot.node.js",
+			"dist/nodes/WebAutopilot/WebAutopilotTrigger.node.js"
 		]
 	},
 	"devDependencies": {
