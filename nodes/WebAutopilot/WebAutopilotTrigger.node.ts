@@ -8,12 +8,7 @@ import {
 	type IWebhookResponseData,
 } from "n8n-workflow";
 
-import { consoleLogDescription } from "./actions/consoleLog";
-import { extractContextDescription } from "./actions/extractContext";
-import { insertButtonDescription } from "./actions/insertButton";
-import { showNotificationDescription } from "./actions/showNotification";
 import { listUsers } from "./listSearch/listUsers";
-import { actionSelectorDescription } from "./nodeProperties/actionSelector";
 import { webAutopilotApiRequest } from "./shared/transport";
 export class WebAutopilotTrigger implements INodeType {
 	description: INodeTypeDescription = {
@@ -39,17 +34,13 @@ export class WebAutopilotTrigger implements INodeType {
 				httpMethod: "POST",
 				responseMode: "onReceived",
 				path: "webhook",
-				responseData:
-					"={{ JSON.stringify({ action: $parameter.additionalFields.directAction.action }) }}",
+				responseData: '{"action": null}',
 			},
 		],
 		credentials: [
 			{
 				name: "webAutopilotApi",
 				required: true,
-				displayOptions: {
-					show: {},
-				},
 			},
 		],
 		properties: [
@@ -123,26 +114,6 @@ export class WebAutopilotTrigger implements INodeType {
 							},
 						],
 						description: "Trigger will only be available for the selected user",
-					},
-					{
-						displayName: "Direct Action",
-						name: "directAction",
-						type: "fixedCollection",
-						default: {},
-						placeholder: "Add Direct Action",
-						options: [
-							{
-								displayName: "Action",
-								name: "action",
-								values: [
-									...actionSelectorDescription,
-									...consoleLogDescription,
-									...insertButtonDescription,
-									...showNotificationDescription,
-									...extractContextDescription,
-								],
-							},
-						],
 					},
 				],
 			},
