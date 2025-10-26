@@ -8,9 +8,13 @@ import {
 	type IWebhookResponseData,
 } from "n8n-workflow";
 
+import { consoleLogDescription } from "./actions/consoleLog";
+import { extractContextDescription } from "./actions/extractContext";
+import { insertButtonDescription } from "./actions/insertButton";
+import { showNotificationDescription } from "./actions/showNotification";
 import { listUsers } from "./listSearch/listUsers";
+import { actionSelectorDescription } from "./nodeProperties/actionSelector";
 import { webAutopilotApiRequest } from "./shared/transport";
-
 export class WebAutopilotTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: "Web Autopilot Trigger",
@@ -21,7 +25,7 @@ export class WebAutopilotTrigger implements INodeType {
 		},
 		group: ["trigger"],
 		version: 1,
-		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
+		subtitle: "={{ $parameter.event }}",
 		description: "Trigger a Web Autopilot workflow",
 		defaults: {
 			name: "Web Autopilot Trigger",
@@ -35,7 +39,8 @@ export class WebAutopilotTrigger implements INodeType {
 				httpMethod: "POST",
 				responseMode: "onReceived",
 				path: "webhook",
-				responseData: '{ "action": null }',
+				responseData:
+					"={{ JSON.stringify({ action: $parameter.additionalFields.directAction.action }) }}",
 			},
 		],
 		credentials: [
@@ -75,6 +80,18 @@ export class WebAutopilotTrigger implements INodeType {
 				type: "options",
 			},
 			{
+				displayName: "Button ID",
+				name: "buttonId",
+				type: "string",
+				displayOptions: {
+					show: {
+						event: ["button_clicked"],
+					},
+				},
+				default: "",
+				description: "The ID of the button to use",
+			},
+			{
 				displayName: "Additional Fields",
 				name: "additionalFields",
 				placeholder: "Add Field",
@@ -106,6 +123,26 @@ export class WebAutopilotTrigger implements INodeType {
 							},
 						],
 						description: "Trigger will only be available for the selected user",
+					},
+					{
+						displayName: "Direct Action",
+						name: "directAction",
+						type: "fixedCollection",
+						default: {},
+						placeholder: "Add Direct Action",
+						options: [
+							{
+								displayName: "Action",
+								name: "action",
+								values: [
+									...actionSelectorDescription,
+									...consoleLogDescription,
+									...insertButtonDescription,
+									...showNotificationDescription,
+									...extractContextDescription,
+								],
+							},
+						],
 					},
 				],
 			},
@@ -150,14 +187,15 @@ export class WebAutopilotTrigger implements INodeType {
 				) as IDataObject;
 
 				const urlRegex = additionalFields.urlRegex as string;
-				const userId = ((additionalFields.userId as IDataObject)?.value ||
-					"") as string;
+				const userId = additionalFields.userId ?? null;
 
 				let triggerName = workflowName;
 
 				if (mode === "manual") {
 					triggerName = `${workflowName} (Test)`;
 				}
+
+				const buttonId = this.getNodeParameter("buttonId", null);
 
 				const response = await webAutopilotApiRequest.call(
 					this,
@@ -171,6 +209,7 @@ export class WebAutopilotTrigger implements INodeType {
 						url_regex: urlRegex,
 						user_id: userId,
 						webhook_url: webhookUrl,
+						button_id: buttonId,
 					},
 				);
 

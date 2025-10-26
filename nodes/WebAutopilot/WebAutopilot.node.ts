@@ -15,7 +15,7 @@ export class WebAutopilot implements INodeType {
 		},
 		group: ["input"],
 		version: 1,
-		subtitle: '={{$parameter["action"] + ": " + $parameter["message"]}}',
+		subtitle: '={{$parameter["action"]}}',
 		description: "Interact with users browser through n8n web extension",
 		defaults: {
 			name: "Web Autopilot",

@@ -1,41 +1,27 @@
 import type { INodeProperties } from "n8n-workflow";
+import { actionSelectorDescription } from "../nodeProperties/actionSelector";
 import { consoleLogDescription } from "./consoleLog";
+import { insertButtonDescription } from "./insertButton";
+import { showNotificationDescription } from "./showNotification";
+import { extractContextDescription } from "./extractContext";
 
 export const actionsDescription: INodeProperties[] = [
+	...actionSelectorDescription,
 	{
-		displayName: "Action",
-		name: "action",
-		type: "options",
-		noDataExpression: true,
-		options: [
-			{
-				name: "Console Log",
-				value: "console_log",
-				action: "Log a message to the console",
-				description: "Log a message to the console",
-			},
-		],
-		routing: {
-			send: {
-				type: "body",
-				property: "action.type",
-				value: "={{ $parameter.action }}",
-			},
-		},
-		default: "console_log",
-	},
-	{
-		displayName: "Callback URL",
-		name: "callbackUrl",
+		displayName: "Webhook Usage ID",
+		name: "webhookUsageId",
 		type: "string",
 		default: "",
 		routing: {
 			request: {
 				method: "POST",
-				url: "={{ $parameter.callbackUrl }}",
+				url: "={{$credentials.serverUrl}}/api/v1/webhook-usages/{{ $parameter.webhookUsageId }}/callback",
 			},
 		},
-		description: "The URL to call when the action is completed",
+		description: "The ID of the webhook usage to callback",
 	},
 	...consoleLogDescription,
+	...insertButtonDescription,
+	...showNotificationDescription,
+	...extractContextDescription,
 ];
