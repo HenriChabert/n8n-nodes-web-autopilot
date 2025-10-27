@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-web-autopilot.trigger",
+	"node": "n8n-nodes-web-autopilot",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Development", "Developer Tools"],
@@ -15,6 +15,5 @@
 			}
 		],
 		"generic": []
-	},
-	"alias": ["web-autopilot-trigger"]
+	}
 }

@@ -13,7 +13,7 @@ export class WebAutopilot implements INodeType {
 			light: "file:../../icons/web-autopilot-icon-dark.svg",
 			dark: "file:../../icons/web-autopilot-icon.svg",
 		},
-		group: ["input"],
+		group: ["transform"],
 		version: 1,
 		subtitle: '={{$parameter["action"]}}',
 		description: "Interact with users browser through n8n web extension",
